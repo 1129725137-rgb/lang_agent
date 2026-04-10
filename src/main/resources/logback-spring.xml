@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- 控制台输出 -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Spring AI Alibaba 框架日志 -->
+    <!-- 查看 Agent 执行流程 -->
+    <logger name="com.alibaba.cloud.ai.graph" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- 查看模型调用详情（包括 prompt、响应、token 消耗） -->
+    <logger name="com.alibaba.cloud.ai.dashscope" level="DEBUG" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- 查看 ReactAgent 执行过程 -->
+    <logger name="com.alibaba.cloud.ai.graph.agent" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- 查看 Hook 执行情况 -->
+    <logger name="com.alibaba.cloud.ai.graph.agent.hook" level="DEBUG" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- 查看 Interceptor 拦截器日志 -->
+    <logger name="com.alibaba.cloud.ai.graph.agent.interceptor" level="DEBUG" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- Spring AI 核心日志 -->
+    <logger name="org.springframework.ai" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- 你的项目日志 -->
+    <logger name="com.alang.langagent" level="DEBUG" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- 根日志级别 -->
+    <root level="WARN">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>
