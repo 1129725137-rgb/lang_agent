@@ -51,8 +51,15 @@ public class VectorStoreInitializer implements ApplicationRunner {
         // 专业读取 Markdown 为 Document 列表后，再切片并入库
         int chunkSize = ragProperties.getChunkSize();
         int chunkOverlap = ragProperties.getChunkOverlap();
+        // TODO Spring AI Alibaba框架提供多种分割以适合 AI 模型的上下文窗口，
+        //  包括：文本切割（默认、以及按token、按块）、提取关键字为元数据、将文档总结为元数据（还能将上下文相结合，理解文档之间的顺序关系）
+        //  实际开发中根据不同需求选择合适的分割方式
         List<Document> markdownDocuments = ragDocumentReader.loadMarkdownResources(resources);
         List<Document> chunks = ragDocumentReader.splitDocumentsFixedLength(markdownDocuments, chunkSize, chunkOverlap);
+
+        // 使用 KeywordMetadataEnricher 为每个文档切片提取2个关键字，写入 excerpt_keywords 元数据
+        chunks = ragDocumentReader.enrichWithKeywords(chunks, 2);
+
         ragDocumentReader.addToVectorStore(chunks);
 
         log.info("向量库初始化完成，文档切片大小: {}, 重叠窗口: {}", chunkSize, chunkOverlap);

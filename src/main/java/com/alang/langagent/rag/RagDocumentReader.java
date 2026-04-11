@@ -2,12 +2,15 @@ package com.alang.langagent.rag;
 
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.model.transformer.KeywordMetadataEnricher;
 import org.springframework.ai.reader.markdown.MarkdownDocumentReader;
 import org.springframework.ai.reader.markdown.config.MarkdownDocumentReaderConfig;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StreamUtils;
@@ -38,12 +41,18 @@ public class RagDocumentReader {
     private final EmbeddingModel embeddingModel;
 
     /**
+     * ChatModel 用于关键字提取（@Lazy 避免 ToolCallbackResolver 循环依赖）。
+     */
+    private final ChatModel chatModel;
+
+    /**
      * 进程内内存向量存储（非持久化；生产可换 Redis/Milvus 等实现同一 {@link VectorStore} 接口）。
      */
     private final SimpleVectorStore vectorStore;
 
-    public RagDocumentReader(EmbeddingModel embeddingModel) {
+    public RagDocumentReader(EmbeddingModel embeddingModel, @Lazy ChatModel chatModel) {
         this.embeddingModel = embeddingModel;
+        this.chatModel = chatModel;
         this.vectorStore = SimpleVectorStore.builder(embeddingModel).build();
     }
 
@@ -149,6 +158,27 @@ public class RagDocumentReader {
             }
         }
         return chunks;
+    }
+
+    /**
+     * 使用 {@link KeywordMetadataEnricher} 对文档切片提取关键字并写入元数据。
+     * <p>
+     * 关键字会被写入每个 Document 的 metadata，key 为 {@code excerpt_keywords}，
+     * 值为逗号分隔的关键字字符串。后续向量检索时可通过关键字元数据提升召回精度。
+     *
+     * @param documents    待提取关键字的文档列表
+     * @param keywordCount 每个文档提取的关键字数量
+     * @return 添加了关键字元数据的文档列表
+     */
+    public List<Document> enrichWithKeywords(List<Document> documents, int keywordCount) {
+        if (documents == null || documents.isEmpty() || keywordCount <= 0) {
+            return documents;
+        }
+        log.info("开始提取文档关键字，文档数量: {}，每篇提取关键字数: {}", documents.size(), keywordCount);
+        KeywordMetadataEnricher enricher = new KeywordMetadataEnricher(chatModel, keywordCount);
+        List<Document> enriched = enricher.apply(documents);
+        log.info("关键字提取完成，已为 {} 个文档添加 excerpt_keywords 元数据", enriched.size());
+        return enriched;
     }
 
     /**
