@@ -85,7 +85,7 @@ public class ModelLoggingInterceptor extends ModelInterceptor {
         log.info("【响应时间】{} ms", duration);
 
         // 记录 Token 使用情况
-        logTokenUsage(response);
+//        logTokenUsage(response);
 
         log.info("=== 模型调用结束 ===\n");
     }

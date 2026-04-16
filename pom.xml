@@ -31,6 +31,18 @@
         
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springaicommunity</groupId>
+                <artifactId>spring-ai-agent-utils-bom</artifactId>
+                <version>0.7.0</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
 
     <dependencies>
         <dependency>
@@ -92,9 +104,33 @@
             <version>2.0.0-M1</version>
         </dependency>
 
+        <!-- jsoup HTML网页抓取       -->
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.19.1</version>
+        </dependency>
 
+<!--        &lt;!&ndash;   spring ai alibaba 工具     &ndash;&gt;-->
+<!--        <dependency>-->
+<!--            <groupId>org.springaicommunity</groupId>-->
+<!--            <artifactId>spring-ai-agent-utils</artifactId>-->
+<!--        </dependency>-->
 
-
+        <!-- https://mvnrepository.com/artifact/com.itextpdf/itext-core -->
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>itext-core</artifactId>
+            <version>9.4.0</version>
+            <type>pom</type>
+        </dependency>
+        <!-- https://mvnrepository.com/artifact/com.itextpdf/font-asian -->
+        <!-- 中文字体支持，必须使用 compile 作用域（移除 test scope） -->
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>font-asian</artifactId>
+            <version>9.4.0</version>
+        </dependency>
 
 
         <dependency>

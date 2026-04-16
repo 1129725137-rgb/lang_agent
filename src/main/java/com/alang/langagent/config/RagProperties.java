@@ -16,12 +16,12 @@ import org.springframework.stereotype.Component;
 public class RagProperties {
 
     /**
-     * 文档切片大小（字符数），默认 300。
+     * 文档切片大小（字符数），默认 500。
      */
-    private int chunkSize = 300;
+    private int chunkSize = 500;
 
     /**
-     * 文档切片重叠窗口（字符数），默认 50。
+     * 文档切片重叠窗口（字符数），默认 80。
      */
-    private int chunkOverlap = 50;
+    private int chunkOverlap = 80;
 }
